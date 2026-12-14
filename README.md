@@ -1,43 +1,26 @@
-# The Generalized Riemann Hypothesis for Dirichlet L-functions, in Lean 4
+# `grh-compact-module` — Lean 4 `v4.35.0` Module-System Compatibility Port
 
-Research artifact. Not maintained and not accepting contributions.
+A mechanical Lean `v4.35.0` `module`-system compatibility port of the compact edition (`grh-compact/`) of [`lsernau/grh-lean`](https://github.com/lsernau/grh-lean) at pinned upstream commit `72fead102f663d5c7a407964a13dc0cf9d977207` (Apache-2.0; original proof by Levent Alpöge with Claude, Copyright 2026 Anthropic, PBC).
 
-The proof is Levent Alpöge's, with Claude.
-The Lean text and the documents in this project were written by Claude (AI).
+The original upstream README is preserved verbatim in [`UPSTREAM_README.md`](UPSTREAM_README.md), together with the unmodified upstream [`LICENSE`](LICENSE), [`NOTICE`](NOTICE), [`ATTRIBUTION.md`](ATTRIBUTION.md), and [`REFERENCES.md`](REFERENCES.md).
 
-This project holds a Lean 4 proof of the Riemann Hypothesis. It also proves the Generalized Riemann Hypothesis for Dirichlet L-functions. The proof builds on Mathlib. It uses only the axioms `propext`, `Classical.choice` and `Quot.sound`.
+## Purpose of this port
 
-This project is a shorter rewriting of Levent Alpöge's Lean proof (see <https://alpo.ge/remark.pdf>). It follows that proof's method; many steps are proved by other arguments, and parts of it, mostly background material, were ported from there and then rewritten.
+This repository exists solely to allow downstream Lean `v4.35.0` packages built under the Lean `module` system (including Palomar Registry submissions) to `public import Main` without modifying the theorem statements or proofs beyond module-system compatibility.
 
-This is the compact edition, about 76,000 lines of code. A readable edition, about 300,000 lines, is in [../grh](../grh/); some of its steps use other arguments.
-
-## Theorems
-`src/Statements.lean` states the theorems in Mathlib's terms. `src/Main.lean` proves five theorems:
-- `riemannHypothesis`: Mathlib's `RiemannHypothesis`.
-- `riemannZeta_eq_zero_re`: every zero s ≠ 1 of ζ other than −2, −4, … has real part 1/2 (s = 1 is the pole).
-- `LFunction_ne_zero_of_half_lt_re`: L(s, χ) ≠ 0 for re s > 1/2, except at s = 1 for the principal character of each modulus (the pole).
-- `LFunction_eq_zero_re`: every zero of L(s, χ) with 0 < re s < 1 has real part 1/2.
-- `LFunction_eq_zero_re_of_isPrimitive`: the special case of primitive χ.
-
-All moduli N ≥ 1 and all characters are covered, primitive or not. The last three theorems say nothing about zeros with re s ≤ 0. To trust the result, read `src/Statements.lean`, which imports only Mathlib, the five statements in `src/Main.lean`, and the list of axioms, and build or replay the files. All other definitions occur only inside the proof.
+- **Unchanged theorem interface:** `src/Statements.lean` and the five theorem statements in `src/Main.lean` (`riemannHypothesis`, `riemannZeta_eq_zero_re`, `LFunction_ne_zero_of_half_lt_re`, `LFunction_eq_zero_re`, `LFunction_eq_zero_re_of_isPrimitive`) are preserved verbatim from upstream `grh-compact@72fead102f663d5c7a407964a13dc0cf9d977207`, apart from the `module` / `public import` / `@[expose] public section` headers.
+- **Full change audit:** See [`PORT_NOTES.md`](PORT_NOTES.md) and [`port-manifest.json`](port-manifest.json) for per-file SHA-256 hashes and the exact list of `92` manual adjustments across `794` ported modules (`83` Lean `v4.35.0` module-visibility fixes and `9` internal files renaming `nabla` to `borelNabla` to avoid a name collision with `PrimeNumberTheoremAnd.Wiener.nabla`).
+- **Verification:** Lean `v4.35.0` (`mathlib4@56a005855ea17e0b0958f73ec801ae140b0a1679`), `794 / 794` modules built cleanly (`EXIT=0`), `0` `sorry`, `0` Palomar `source_requirements` issues, and all five `Main` theorems depend strictly on `[propext, Classical.choice, Quot.sound]`.
 
 ## Build
-The build needs Lean v4.35.0, set in `lean-toolchain`. It needs Mathlib at commit 56a005855ea17e0b0958f73ec801ae140b0a1679, set in `lake-manifest.json`. Run `lake exe cache get`, then `lake build`. If the cache is missing, Lake builds Mathlib from source (about 85 minutes on 12 cores). A build takes one to two hours on 12 cores; allow 24 GB of memory. The build prints some linter and deprecation warnings. `lakefile.toml` raises the heartbeat limit and the stack size. To list the axioms, run `lake env lean scripts/PrintAxioms.lean`. The first of its five results is `'riemannHypothesis' depends on axioms: [propext, Classical.choice, Quot.sound]`.
 
-## Checks
-Every file in `src` compiles with the pinned Lean and Mathlib, without errors or `sorry`, and was replayed through the kernel of Lean. The first theorem has Mathlib's type `RiemannHypothesis`, the other four have the types fixed in `src/Statements.lean`, and all five depend only on the three axioms above. These checks show that Lean accepts the proof of the stated theorems.
+Requires Lean `v4.35.0` (pinned in `lean-toolchain`) and `mathlib4@56a005855ea17e0b0958f73ec801ae140b0a1679` (pinned in `lake-manifest.json`):
 
-`Challenge.lean` states the five theorems with `sorry` in place of proofs, and `comparator.json` sets up the tool [Comparator](https://github.com/leanprover/comparator), which compares them with `src/Main.lean` and checks the proofs again. Nothing imports `Challenge.lean`, and `lake build` does not build it. We ran Comparator v4.35.0 on this folder (Linux, with a stand-in for its sandbox and `ulimit -s unlimited`), and it accepted the proofs; allow 64 GB of memory and a few hours.
+```bash
+lake exe cache get
+lake build Main
+```
 
-## Layout
-The proofs are written to be short, not to be easy to read. About 76,000 lines of code; 95,000 non-blank lines with comments; 113,000 lines in all.
-- `src/Lib` (573 files): background results, classed as known in the literature, that Mathlib lacks, with the steps of their proofs. It imports nothing from `src/New`.
-- `src/New` (219 files): the set-up and the steps of the argument. Start at `GUIDE.md`, which gives the reading order and the letters, and at `src/New/Main.lean`. A comment near the top of that file lists the inputs, what cancels, the scales and the errors. It proves the main inequality `star_inequality`, the one-sided bound `eventually_primeError_le_rpow` and `New.grh`.
-- `src/Lib/General/LinearAlgebra/Base.lean` holds settings that apply to all of `src/Lib` and `src/New`: instance priorities, classical decidability, and `simp` lemmas taken out of the default set or added to it. They add no axiom, and `src/Statements.lean` does not import them.
-- `REFERENCES.md` lists the citations and says which were compared with their sources.
+## License and Attribution
 
-## Acknowledgements
-We thank the colleagues at Anthropic whose direction and suggestions shaped this rewriting.
-
-## License
-Apache 2.0; see `LICENSE`, `NOTICE` and `ATTRIBUTION.md`. The project depends on Mathlib (Apache 2.0), which it does not include; some declarations are adapted from it.
+Licensed under the Apache License, Version 2.0. All upstream copyright, license, and attribution notices remain in [`LICENSE`](LICENSE), [`NOTICE`](NOTICE), [`ATTRIBUTION.md`](ATTRIBUTION.md), [`REFERENCES.md`](REFERENCES.md), and [`UPSTREAM_README.md`](UPSTREAM_README.md).

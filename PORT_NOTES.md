@@ -2,7 +2,7 @@
 
 This repository is a Lean `v4.35.0` `module`-system port of the compact edition (`grh-compact/`) of [`lsernau/grh-lean`](https://github.com/lsernau/grh-lean) at pinned upstream commit `72fead102f663d5c7a407964a13dc0cf9d977207` (Apache-2.0; original proof by Levent Alpöge with Claude).
 
-All upstream attribution, license, and reference files (`LICENSE`, `NOTICE`, `ATTRIBUTION.md`, `REFERENCES.md`, `README.md`) are preserved verbatim.
+All upstream attribution, license, and reference files (`LICENSE`, `NOTICE`, `ATTRIBUTION.md`, `REFERENCES.md`, and the verbatim upstream README preserved as `UPSTREAM_README.md`) are kept intact.
 
 ## Why this port exists
 
